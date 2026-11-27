@@ -22,6 +22,7 @@ import { PLUGIN_ID } from "./id"
 const CSS = `
 [data-session-meter] {
   display: inline-flex;
+  flex: none;
   align-items: center;
   height: 28px;
   padding: 0 6px;
