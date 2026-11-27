@@ -164,6 +164,30 @@ describe("TokenSampler", () => {
     expect(sampler.state().waiting).toBe(false)
   })
 
+  test("stops collecting when a step stays silent", () => {
+    const time = clock()
+    const sampler = createSampler({ now: time.now, collectMs: 10_000 })
+
+    sampler.tick(true)
+    expect(sampler.state().waiting).toBe(true)
+
+    time.advance(11_000)
+    sampler.tick(true)
+    expect(sampler.state().waiting).toBe(false)
+  })
+
+  test("never returns to collecting after the first data", () => {
+    const time = clock()
+    const sampler = createSampler({ now: time.now, idleMs: 1200, freshMs: 1000, collectMs: 3000 })
+
+    sampler.tick(true)
+    sampler.delta(40)
+    time.advance(5000)
+    sampler.tick(true)
+
+    expect(sampler.state().waiting).toBe(false)
+  })
+
   test("resets ratio, rate and chart", () => {
     const time = clock()
     const sampler = createSampler({ now: time.now, seconds: 4 })

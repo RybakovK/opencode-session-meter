@@ -220,6 +220,7 @@ function SessionMeter(props: {
     warnPercent: props.warnPercent,
     dangerPercent: props.dangerPercent,
     t,
+    debug: props.ctx.options.debug === true,
   })
 
   onCleanup(() => model.stop())

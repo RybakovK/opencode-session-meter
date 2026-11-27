@@ -25,6 +25,7 @@ export type MeterModelOptions = {
   warnPercent: number
   dangerPercent: number
   t: Translate
+  debug?: boolean
   now?: () => number
   timers?: Timers
   tickMs?: number
@@ -181,7 +182,7 @@ export function createMeterModel(options: MeterModelOptions): MeterModel {
         history: history(),
         seconds: SAMPLER_DEFAULTS.seconds,
         collecting: waiting(),
-        diagnostic: diagnostic(),
+        diagnostic: options.debug ? diagnostic() : undefined,
         warnPercent: options.warnPercent,
         dangerPercent: options.dangerPercent,
       },

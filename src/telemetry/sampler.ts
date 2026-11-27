@@ -13,6 +13,7 @@ export type SamplerConfig = {
   seconds: number
   emitMs: number
   freshMs: number
+  collectMs: number
   now: () => number
 }
 
@@ -32,6 +33,7 @@ export const SAMPLER_DEFAULTS: Omit<SamplerConfig, "now"> = {
   seconds: 30,
   emitMs: 120,
   freshMs: 3000,
+  collectMs: 10_000,
 }
 
 export function createSampler(
@@ -51,6 +53,8 @@ export function createSampler(
   let lastRateAt = 0
   let lastEmit = 0
   let streaming = false
+  let streamingSince: number | undefined
+  let sawData = false
 
   const frame = () => [...completed.slice(1), bucketTokens]
 
@@ -70,11 +74,12 @@ export function createSampler(
     // A live reading older than the grace window becomes stale: the header then
     // falls back to the finished step average instead of showing a frozen rate.
     const fresh = lastRate !== undefined && now - lastRateAt <= config.freshMs ? lastRate : undefined
+    const collecting = streaming && !sawData && streamingSince !== undefined && now - streamingSince <= config.collectMs
     return {
       rate,
       lastRate: fresh,
       history: frame(),
-      waiting: streaming && rate === undefined && fresh === undefined,
+      waiting: collecting,
     }
   }
 
@@ -91,6 +96,7 @@ export function createSampler(
 
   const accept = (chars: number) => {
     const now = config.now()
+    sawData = true
     roll(now)
     const tokens = chars / ratio
     samples.push({ at: now, tokens })
@@ -121,6 +127,14 @@ export function createSampler(
     },
     tick(active) {
       const now = config.now()
+      if (active && !streaming) {
+        streamingSince = now
+        sawData = false
+      }
+      if (!active) {
+        streamingSince = undefined
+        sawData = false
+      }
       streaming = active
       roll(now)
       emit(now, true)
@@ -139,6 +153,8 @@ export function createSampler(
       lastRate = undefined
       lastRateAt = 0
       streaming = false
+      streamingSince = undefined
+      sawData = false
       lastEmit = 0
       emit(config.now(), true)
     },

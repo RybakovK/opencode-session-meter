@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- `collecting…` is bounded: it shows only before the first data of a step, for at most ten seconds, and never returns after data arrived.
+- The source diagnostic line (`bridge · stream · store · http`) is hidden unless the plugin entry sets `"debug": true`.
+
 ## 0.1.0 — 2026-11-25
 
 First public release.
