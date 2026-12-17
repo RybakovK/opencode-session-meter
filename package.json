@@ -15,11 +15,12 @@
   "exports": {
     ".": "./src/index.ts",
     "./server": "./src/index.ts",
-    "./gui-experimental": "./dist/gui-experimental.cjs"
+    "./gui-experimental": "./gui/plugin.toml"
   },
   "files": [
     "src",
     "dist",
+    "gui",
     "README.md",
     "README.ru.md",
     "LICENSE",

@@ -1,0 +1,11 @@
+#:schema ../node_modules/@opencode/plugin/gui-experimental/plugin.schema.json
+id = "opencode-session-meter"
+name = "Session meter"
+version = "0.1.0"
+contract = "1.20"
+description = "Generation speed, context usage and prompt cache hit rate in the OpenCode Desktop session header"
+entry = "init.js"
+capabilities = ["server-write"]
+
+[[stores]]
+name = "prefs"
